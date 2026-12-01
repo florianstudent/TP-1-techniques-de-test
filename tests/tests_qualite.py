@@ -1,3 +1,9 @@
+"""Tests de qualité et de conformité du code source.
+
+Vérifie le respect des conventions de style, de structure ou de qualité
+définies pour le projet.
+"""
+
 import subprocess
 
 import pytest
@@ -36,6 +42,18 @@ def test_code_quality_linting():
     et qu'aucune erreur de linting n'est détectée.
     """
     result = subprocess.run(["ruff", "check", "."], capture_output=True, text=True)
+    assert result.returncode == 0
+
+
+
+#modifier docstring pour cette fonction
+def test_code_quality_formatting():
+    """Test 3 : Vérification du respect des règles de qualité du code.
+
+    Vérifie que le projet respecte les règles définies avec ruff
+    et qu'aucune erreur de linting n'est détectée.
+    """
+    result = subprocess.run(["ruff", "format", "."], capture_output=True, text=True)
     assert result.returncode == 0
 
 

@@ -1,0 +1,5 @@
+.ruff_cache
+.pytest_cache
+.coverage
+tests/__pycache__
+src/__pycache__

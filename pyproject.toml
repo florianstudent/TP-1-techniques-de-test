@@ -8,3 +8,7 @@ select = [
     "SIM",
     "I",
 ]
+
+ignore = [
+    "D401",  # ignore cette règle car l'heuristique anglophone est inadaptée aux docstrings rédigées en français (faux positifs sur l'impératif)
+]
