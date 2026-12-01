@@ -4,77 +4,92 @@ Vérifie le respect des conventions de style, de structure ou de qualité
 définies pour le projet.
 """
 
+import os
 import subprocess
 
 import pytest
 
 
-def test_all_tests_execution():
-    """Test 1 : Vérification de l'exécution de tous les tests.
+def _run_cmd(args: list[str]) -> subprocess.CompletedProcess[str]:
+    """Exécuter une commande externe avec src dans PYTHONPATH.
 
-    Vérifie que l'ensemble des tests des parties 1 à 4 s'exécute correctement.
+    Retourne l'objet CompletedProcess pour vérifier le code de retour et
+    diagnostiquer facilement les erreurs éventuelles.
     """
-    result = subprocess.run(["pytest"], capture_output=True, text=True)
-    assert result.returncode == 0
+    env = {**os.environ, "PYTHONPATH": "src"}
+    return subprocess.run(args, capture_output=True, text=True, env=env, check=False)
+
+
+def test_all_tests_execution():
+    """Test 1 : Vérification de l'exécution des tests du projet.
+
+    Vérifie que les tests unitaires, d'API, de communication et de
+    performance s'exécutent correctement sans relancer ce fichier.
+    """
+    result = _run_cmd(["pytest", "--ignore=tests/tests_qualite.py"])
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
 
 
 def test_code_coverage():
     """Test 2 : Vérification de la couverture de code.
 
     Vérifie que la couverture obtenue avec coverage est suffisante
-    (>= 85% selon les normes de SonarQube)
-    et que les parties importantes du projet sont couvertes par les tests.
+    (>= 85 %) sur les modules sources du projet.
     """
-    cov_result = subprocess.run(
-        ["coverage", "run", "-m", "pytest"], capture_output=True, text=True
+    cov_result = _run_cmd(
+        [
+            "coverage",
+            "run",
+            "--source=src",
+            "-m",
+            "pytest",
+            "--ignore=tests/tests_qualite.py",
+        ]
     )
-    assert cov_result.returncode == 0
-    report_result = subprocess.run(
-        ["coverage", "report", "-m", "--fail-under=85"], capture_output=True, text=True
+    assert cov_result.returncode == 0, f"{cov_result.stdout}\n{cov_result.stderr}"
+
+    report_result = _run_cmd(["coverage", "report", "-m", "--fail-under=85"])
+    assert report_result.returncode == (
+        0,
+        f"{report_result.stdout}\n{report_result.stderr}",
     )
-    assert report_result.returncode == 0
 
 
 def test_code_quality_linting():
-    """Test 3 : Vérification du respect des règles de qualité du code.
+    """Test 3 : Vérification du linting avec Ruff.
 
     Vérifie que le projet respecte les règles définies avec ruff
     et qu'aucune erreur de linting n'est détectée.
     """
-    result = subprocess.run(["ruff", "check", "."], capture_output=True, text=True)
-    assert result.returncode == 0
+    result = _run_cmd(["ruff", "check", "."])
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
 
 
-
-#modifier docstring pour cette fonction
 def test_code_quality_formatting():
-    """Test 3 : Vérification du respect des règles de qualité du code.
+    """Test 4 : Vérification du formatage avec Ruff.
 
-    Vérifie que le projet respecte les règles définies avec ruff
-    et qu'aucune erreur de linting n'est détectée.
+    Vérifie que tous les fichiers sont correctement formatés selon ruff format
+    sans modifier les fichiers sur le disque.
     """
-    result = subprocess.run(["ruff", "format", "."], capture_output=True, text=True)
-    assert result.returncode == 0
+    result = _run_cmd(["ruff", "format", "--check", "."])
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
 
 
 def test_documentation_generation():
-    """Test 4 : Vérification de la documentation.
+    """Test 5 : Vérification de la génération de la documentation.
 
-    Vérifie que la documentation du projet peut être générée correctement avec pdoc3
-    et qu'elle couvre les éléments importants du code.
+    Vérifie que la documentation HTML du projet peut être générée
+    correctement avec pdoc3 pour les modules principaux.
     """
-    result = subprocess.run(
-        ["pdoc", "--html", "app", "--output-dir", "docs"],
-        capture_output=True,
-        text=True,
+    result = _run_cmd(
+        ["pdoc3", "--html", "--output-dir", "docs", "app", "geometry", "serialization"]
     )
-    assert result.returncode == 0
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
 
 
 @pytest.mark.parametrize(
     "make_target",
     [
-        "test",
         "unit_test",
         "perf_test",
         "coverage",
@@ -83,10 +98,10 @@ def test_documentation_generation():
     ],
 )
 def test_make_commands(make_target):
-    """Test 5 : Vérification des commandes make du projet.
+    """Test 6 : Vérification des commandes make du projet.
 
-    Vérifie que les commandes test, unit_test, perf_test, coverage, lint et doc
-    prévues par le sujet fonctionnent correctement.
+    Vérifie que les cibles make clés (tests unitaires, performance,
+    couverture, lint et documentation) s'exécutent sans erreur.
     """
-    result = subprocess.run(["make", make_target], capture_output=True, text=True)
-    assert result.returncode == 0
+    result = _run_cmd(["make", make_target])
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"

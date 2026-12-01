@@ -148,3 +148,43 @@ def test_binary_edge_cases(vertices_raw, triangles):
     assert t_count == len(triangles)
     assert len(rec_point_set.points) == len(vertices_raw)
     assert len(rec_triangles) == len(triangles)
+
+
+@pytest.mark.parametrize(
+    "invalid_triangles",
+    [
+        [(0, 1)],
+        [(0, 1, 2, 3)],
+    ],
+)
+def test_serialize_triangles_invalid_tuple_length(invalid_triangles):
+    """Test 6 : Test de sérialisation avec des triangles mal formés.
+
+    Vérifie qu'un triangle ne comportant pas exactement 3 indices lève bien
+    une exception ValueError pour différentes longueurs invalides.
+    """
+    point_set = PointSet(
+        id="test_bad_tri",
+        points=[Point(0.0, 0.0), Point(1.0, 0.0), Point(0.0, 1.0), Point(1.0, 1.0)],
+    )
+    with pytest.raises(ValueError, match="exactement 3 indices"):
+        serialize_triangles(point_set, invalid_triangles)
+
+
+@pytest.mark.parametrize(
+    "truncated_data",
+    [
+        b"\x00\x00\x00",
+        struct.pack("I", 2) + struct.pack("dd", 0.0, 0.0),
+        struct.pack("I", 0) + b"\x00\x00",
+        struct.pack("I", 0) + struct.pack("I", 1) + b"\x00" * 8,
+    ],
+)
+def test_deserialize_triangles_truncated_streams(truncated_data):
+    """Test 7 : Test de désérialisation avec des flux binaires tronqués.
+
+    Vérifie que des données binaires incomplètes à différents niveaux
+    (en-tête, sommets, compteur ou triangles) lèvent bien struct.error.
+    """
+    with pytest.raises(struct.error):
+        deserialize_triangles(truncated_data)

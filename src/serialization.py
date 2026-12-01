@@ -18,12 +18,7 @@ def serialize_point_set(point_set: PointSet):
     # point (deux doubles 'dd')
     buffer = struct.pack("I", count)
     for p in points:
-        if hasattr(p, "x") and hasattr(p, "y"):
-            x, y = float(p.x), float(p.y)
-        elif isinstance(p, (tuple, list)) and len(p) >= 2:
-            x, y = float(p[0]), float(p[1])
-        else:
-            raise ValueError(f"Point invalide : {p}")
+        x, y = float(p.x), float(p.y)
         buffer += struct.pack("dd", x, y)
     return buffer
 
@@ -67,12 +62,7 @@ def serialize_triangles(point_set: PointSet, triangles: Triangle):
     # 1 - Sérialisation des sommets
     buffer = struct.pack("I", v_count)
     for v in verts:
-        if hasattr(v, "x") and hasattr(v, "y"):
-            x, y = float(v.x), float(v.y)
-        elif isinstance(v, (tuple, list)) and len(v) >= 2:
-            x, y = float(v[0]), float(v[1])
-        else:
-            raise ValueError(f"Sommet invalide : {v}")
+        x, y = float(v.x), float(v.y)
         buffer += struct.pack("dd", x, y)
 
     # 2 - Sérialisation des triangles
