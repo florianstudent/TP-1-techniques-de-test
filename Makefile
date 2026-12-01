@@ -5,25 +5,26 @@ install:
 	pip install -r dev_requirements.txt
 
 test:
-	pytest -v
+    # Doit exclure le fichier de tests de qualité, sinon cela crée une boucle infinie
+	pytest -v --ignore=tests/tests_qualite.py
 
-test-script1:
+test-script-tests_unitaires:
 	pytest -v tests/tests_unitaires.py
 
-test-script2:
-	pytest -v tests/tests_qualite.py
-
-test-script3:
-	pytest -v tests/tests_performance.py
-
-test-script4:
+test-script-tests_conversion_binaire:
 	pytest -v tests/tests_conversion_binaire.py
 
-test-script5:
+test-script-tests_communication_triangulator_point_set_manager:
 	pytest -v tests/tests_communication_triangulator_point_set_manager.py
 
-test-script6:
+test-script-tests_api_triangulator:
 	pytest -v tests/tests_api_triangulator.py
+
+test-script-tests_performance:
+	pytest -v tests/tests_performance.py
+
+test-script-tests_qualite:
+	pytest -v tests/tests_qualite.py
 
 lint:
 	ruff check .
@@ -32,7 +33,8 @@ format:
 	ruff format .
 
 coverage:
-	coverage run -m pytest
+    # Doit exclure le fichier de tests de qualité, sinon cela crée une boucle infinie
+	coverage run -m pytest --ignore=tests/tests_qualite.py
 	coverage report -m
 
 doc:
