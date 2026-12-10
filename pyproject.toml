@@ -21,6 +21,18 @@ convention = "pep257" # Applique la convention PEP 257 pour la vérification des
 [tool.pytest.ini_options]
 python_files = ["tests_*.py"]
 
+# Exclut les tests de performance de l'exécution globale : ils restent
+# accessibles via `make perf_test` (qui passe -m performance) ou `make test`.
+addopts = "-m 'not performance'"
+
+# Ajoute ce marker, sinon -m performance lève l'avertissement PytestUnknownMarkWarning
+markers = [
+    "performance: tests de performance, exécutés uniquement par `make perf_test`",
+]
+
+[tool.coverage.run]
+source = ["src"] # La couverture est limitée au code source (src)
+
 [tool.coverage.report]
 exclude_lines = [
     "pragma: no cover",

@@ -12,8 +12,6 @@ import pytest
 # Ajout du dossier src au chemin d'importation
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-# Importe ton application Flask (adapte le nom du module si nécessaire,
-# ex: de app import app)
 from app import app
 
 

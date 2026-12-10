@@ -47,7 +47,7 @@ def deserialize_point_set(binary_data):
         points.append(Point(x, y))
         offset += 16
 
-    # On retourne un objet PointSet conforme aux assertions des tests
+    # Retourne un objet PointSet conforme aux assertions des tests
     point_set_obj = PointSet(id="deserialized_set", points=points)
     return point_set_obj, count
 

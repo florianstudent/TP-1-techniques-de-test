@@ -106,7 +106,8 @@ def test_documentation_generation():
     "make_target",
     [
         "test",
-        "lint",
+        "unit_test",
+        "perf_test",
         "format",
         "clean",
         "coverage",
